@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — specification section 6.
+   Declared inside `@theme` so Tailwind generates utilities from them
+   (`bg-surface`, `text-accent`, `rounded-card`, `text-body`, ...).
+   Light mode only: dark mode is explicitly out of scope.
+--------------------------------------------------------------------------- */
+@theme {
+  /* Surfaces and text */
+  --color-bg: #ffffff;
+  --color-surface: #f7f8fa;
+  --color-surface-2: #eef0f4;
+  --color-border: #e2e5ea;
+  --color-text: #0b0d12;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+
+  /* Accent */
+  --color-accent: #1d7ef2;
+  --color-accent-press: #1667c8;
+  --color-accent-soft: #e8f1fe;
+
+  /* State */
+  --color-success: #22a755;
+  --color-success-soft: #d8f5c6;
+
+  /* Set type markers */
+  --color-warmup: #f5a524;
+  --color-failure: #e5484d;
+  --color-drop: #8b5cf6;
+
+  /* Personal record badge */
+  --color-pr: #f5a524;
+
+  /* Superset stripe palette (4px vertical bar) */
+  --color-superset-1: #1d7ef2;
+  --color-superset-2: #22a755;
+  --color-superset-3: #f5a524;
+  --color-superset-4: #8b5cf6;
+  --color-superset-5: #e5484d;
+  --color-superset-6: #06b6d4;
+
+  /* System font stack — no web fonts: they load slowly and break offline */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Type scale 28/20/17/15/13/11 */
+  --text-display: 28px;
+  --text-title: 20px;
+  --text-body: 17px;
+  --text-sub: 15px;
+  --text-caption: 13px;
+  --text-micro: 11px;
+
+  /* Corner radii */
+  --radius-card: 12px;
+  --radius-button: 10px;
+  --radius-field: 8px;
+}
+
+@layer base {
+  :root {
+    /**
+     * BOTTOM SAFE AREA — specification section 6, "Regla de área segura inferior".
+     *
+     * The bottom strip of an Android screen is contested space: Chrome's address
+     * bar parks there and collapses on scroll, and the gesture pill sits under
+     * it. Anything placed at `bottom: 0` ends up under one of them and becomes
+     * invisible or untappable.
+     *
+     * ONE rule for the whole app: every element fixed to the bottom keeps this
+     * much clear space below its content, and every full-screen layer is sized
+     * with `dvh` (never `vh`, which is the tall viewport and gets clipped).
+     */
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+
+    /**
+     * The same idea at the top, for the bar of the minimized workout (7.1).
+     * Installed as a PWA there is no browser chrome and the bar would otherwise
+     * sit under the system status bar.
+     */
+    --safe-top: env(safe-area-inset-top, 0px);
+
+    /** Height of the fixed tab bar, so scrollable content can clear it. */
+    --nav-height: 3.5rem;
+  }
+
+  html {
+    /* Stop Android from inflating text in landscape */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    /* No rubber-band bounce: it feels broken in an installed app */
+    overscroll-behavior-y: none;
+  }
+
+  /* Numbers in set tables must not shift width as digits change */
+  input[inputmode="decimal"],
+  input[inputmode="numeric"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Remove the spin buttons Chrome adds to number-ish fields */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  button {
+    /* Kill the blue tap flash on Android so presses feel native */
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom safe area utilities — specification section 6.
+   Use these instead of hand-written `env(safe-area-inset-bottom)`: one rule,
+   one place to change it, and no element can be forgotten.
+--------------------------------------------------------------------------- */
+
+/** For an element fixed to the bottom: keeps its content above the danger zone. */
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+/** The same at the top, for the minimized workout bar (7.1). */
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+
+/** For a floating element: lifts it clear of the bottom edge entirely. */
+@utility bottom-safe {
+  bottom: var(--safe-bottom);
+}
+
+/** For scrollable content sitting behind the fixed tab bar. */
+@utility pb-nav {
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 1rem);
+}
+
+/**
+ * For a full-screen layer. `dvh` follows the address bar as it collapses;
+ * `100vh` and `inset-0` do not and get their bottom cut off on Android.
+ */
+@utility layer-full {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 100dvh;
+}
